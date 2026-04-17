@@ -5,6 +5,16 @@
 **Status**: Draft  
 **Input**: User description: "We need something for support because customers write in a very messy way and half the time it is not even clear whether they want a refund, want to cancel, are angry about being charged again, or just want someone to explain what happened. Some of these cases are simple and should just get a normal answer, some are clearly refund or cancellation related, and some are upset enough that they probably need different handling or maybe escalation. The reply should not feel generic because the answer depends on what the customer actually asked, what details they provided, and what our support handbook allows. Also, please do not let the system invent company rules, because refunds, cancellations, plan limits, and similar things need to match what we actually allow. If the customer did not give enough details, the app should ask for clarification instead of guessing. From the customer side it should feel like one clear support response, not some weird internal handoff, and if the app does not have enough information it should deal with that in a sensible way instead of making things up."
 
+## Clarifications
+
+### Session 2026-04-17
+
+- Q: How should the system handle messages with multiple unrelated requests? → A: Address the primary/most urgent intent and briefly acknowledge the others in the response, keeping a single classification.
+- Q: How should the system handle empty or non-English messages? → A: Return a friendly error for empty messages; for non-English messages, respond in English acknowledging the language barrier and asking the customer to rewrite in English.
+- Q: What happens when the customer's situation does not match any policy in the handbook? → A: Respond honestly that this falls outside known policies and suggest the customer will hear from a human.
+- Q: How should the system handle messages referencing prior conversations it has no context for? → A: Escalate to human support so someone with ticket history can handle it.
+- Q: What should the escalation response contain? → A: Confirm escalation, mention a senior team member will review, and give a general timeframe based on business hours without promising a specific time.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Classify and Respond to a Clear Support Request (Priority: P1)
@@ -88,11 +98,11 @@ As a support team member reviewing the system's work, I can see a structured bre
 
 ### Edge Cases
 
-- What happens when a customer message is completely empty or contains only whitespace?
-- How does the system handle a message written in a language other than English?
-- What happens when a customer message contains multiple unrelated requests in a single message (e.g., "refund my last charge AND cancel my account AND tell me about API access")?
-- How does the system handle a message that appears to reference a previous conversation the system has no context for (e.g., "as I said last time...")?
-- What happens when the customer's described situation does not match any policy in the handbook?
+- **Empty/whitespace messages**: System returns a friendly error asking the customer to provide their support request.
+- **Non-English messages**: System responds in English, acknowledges the language barrier, and asks the customer to rewrite in English.
+- **Multiple unrelated requests in one message** (e.g., "refund my last charge AND cancel my account AND tell me about API access"): System classifies and addresses the primary/most urgent intent and briefly acknowledges the other requests in the response.
+- **References to prior conversations** (e.g., "as I said last time..."): System escalates to human support so someone with ticket history can handle it.
+- **Situation not matching any handbook policy**: System responds honestly that this falls outside known policies and informs the customer that a human team member will follow up.
 
 ## Requirements
 
@@ -105,11 +115,17 @@ As a support team member reviewing the system's work, I can see a structured bre
 - **FR-005**: System MUST generate a customer-facing response that is grounded exclusively in the support handbook and does not fabricate policies, features, or promises.
 - **FR-006**: System MUST produce reasoning steps that explain why it classified the request the way it did and what policy it applied.
 - **FR-007**: System MUST request clarification from the customer when the message lacks sufficient detail to determine intent or apply the correct policy, rather than guessing.
-- **FR-008**: System MUST flag messages for escalation when they match escalation criteria: explicit manager request, billing dispute over $100, 3+ repeated contacts about the same issue, legal/chargeback language, or abusive tone.
+- **FR-008**: System MUST flag messages for escalation when they match escalation criteria: explicit manager request, billing dispute over $100, 3+ repeated contacts about the same issue, legal/chargeback language, abusive tone, references to prior conversations the system has no context for, or situations not matching any handbook policy.
 - **FR-009**: System MUST select an appropriate action for each request from the defined set: ReplySent, ClarificationRequested, EscalatedToHuman, RefundTicketCreated, or CancellationTicketCreated.
 - **FR-010**: System MUST return a complete structured result for every processed message containing: intent, sentiment, urgency, reasoning, action_taken, customer_facing_response, and recommended_next_action.
 - **FR-011**: System MUST match the tone guidelines from the support handbook: short, human, acknowledging the customer's concern before addressing it, and never using generic templates.
 - **FR-012**: System MUST handle messages that contain no clear ask by acknowledging the customer's feelings and offering to help.
+- **FR-013**: When a message contains multiple unrelated requests, the system MUST classify and address the primary/most urgent intent and briefly acknowledge the remaining requests in the response.
+- **FR-014**: System MUST return a friendly error when the customer message is empty or contains only whitespace.
+- **FR-015**: When a message is written in a non-English language, the system MUST respond in English, acknowledge the language barrier, and ask the customer to rewrite in English.
+- **FR-016**: When a customer's situation does not match any policy in the handbook, the system MUST respond honestly that this falls outside known policies and inform the customer that a human team member will follow up.
+- **FR-017**: When a message references prior conversations the system has no context for, the system MUST escalate to human support.
+- **FR-018**: When escalating a case, the system MUST confirm the escalation to the customer, mention that a senior team member will review, and provide a general timeframe expectation based on business hours without promising a specific time.
 
 ### Key Entities
 
