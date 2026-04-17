@@ -32,3 +32,10 @@ MAF code:
   - <https://devblogs.microsoft.com/agent-framework/>
   - <https://devblogs.microsoft.com/foundry/>
 
+
+## Active Technologies
+- Python 3.12 + agent-framework 1.0.1, agent-framework-openai 1.0.1, python-dotenv 1.2.2 (001-support-request-processor)
+- N/A (no persistence, no MCP, no external storage) (001-support-request-processor)
+
+## Recent Changes
+- 001-support-request-processor: Added Python 3.12 + agent-framework 1.0.1, agent-framework-openai 1.0.1, python-dotenv 1.2.2
