@@ -27,9 +27,9 @@ As a customer, I send a support message with a clear intent (e.g., requesting a 
 
 **Acceptance Scenarios**:
 
-1. **Given** a customer message requesting a refund within the first month, **When** the message is processed, **Then** the system classifies the intent as "Refund", identifies the sentiment and urgency, and produces a response that acknowledges the request and confirms refund eligibility per the support handbook.
-2. **Given** a customer message asking about cancellation policy, **When** the message is processed, **Then** the system classifies the intent as "Question", and responds with accurate details about access until end of billing period and 90-day data retention.
-3. **Given** a customer message asking whether the Basic plan includes API access, **When** the message is processed, **Then** the system classifies the intent as "Question" and responds that API access is Premium-only.
+1. **Given** I signed up for Premium 10 days ago and barely used it, **When** I ask for a refund, **Then** I receive a response that acknowledges my request and confirms I'm eligible for a refund since I'm within the first month.
+2. **Given** I'm considering cancelling my Basic plan, **When** I ask what happens if I cancel, **Then** I receive a response explaining that I keep access until the end of my billing period and my data is retained for 90 days.
+3. **Given** I'm deciding which plan to start with, **When** I ask whether Basic includes API access, **Then** I receive a response telling me API access is Premium-only.
 
 ---
 
@@ -39,13 +39,13 @@ As a support team, when a customer message meets escalation criteria (explicit m
 
 **Why this priority**: Mishandling escalation-worthy cases (e.g., legal threats, high-value disputes) creates real business risk. The system must know its limits.
 
-**Independent Test**: Can be tested by sending a message that explicitly asks for a manager and verifying the system flags it for escalation rather than attempting a direct resolution.
+**Independent Test**: Can be tested by sending a message that explicitly asks for a manager and verifying the customer receives a confirmation that their case is being escalated.
 
 **Acceptance Scenarios**:
 
-1. **Given** a customer message that says "I want to speak to a manager", **When** the message is processed, **Then** the system classifies the action as "EscalatedToHuman" and generates a response that acknowledges the request and confirms it will be escalated to senior support.
-2. **Given** a customer message mentioning a billing dispute over $100 with threatening language about chargebacks, **When** the message is processed, **Then** the system identifies high urgency, flags the legal/chargeback language, and classifies the action as escalation.
-3. **Given** a customer message with an abusive tone but a valid complaint, **When** the message is processed, **Then** the system identifies the angry sentiment and escalates rather than engaging with the hostility.
+1. **Given** I've been going back and forth with support for a week, **When** I ask to speak with a manager, **Then** I receive a response confirming my case will be escalated to a senior team member and giving me a general timeframe for follow-up.
+2. **Given** I was charged $149 for something I never agreed to, **When** I threaten to dispute with my bank, **Then** I receive a response acknowledging my concern and confirming my case is being escalated for urgent review.
+3. **Given** I'm angry and using hostile language about a valid billing complaint, **When** I send my message, **Then** I receive a calm, professional response confirming my case is being escalated rather than engaging with my tone.
 
 ---
 
@@ -55,13 +55,13 @@ As a customer, when I send a message that is unclear, contains multiple possible
 
 **Why this priority**: A significant portion of real customer messages are messy and ambiguous. The system must handle these gracefully rather than producing incorrect or fabricated responses.
 
-**Independent Test**: Can be tested by sending a vague message like "I think you charged me twice this month" (no account details, no dates) and verifying the system either asks for the specific missing details or acknowledges the concern and explains what information is needed to investigate.
+**Independent Test**: Can be tested by sending a vague message like "I think you charged me twice this month" (no account details, no dates) and verifying I receive a response asking for the specific details needed rather than a guess.
 
 **Acceptance Scenarios**:
 
-1. **Given** a customer message that mentions being charged but provides no account details or dates, **When** the message is processed, **Then** the system classifies the action as "ClarificationRequested" and produces a response asking for the specific details needed (e.g., account email, charge dates, amounts).
-2. **Given** a customer message that could be either a cancellation request or a general complaint, **When** the message is processed, **Then** the system identifies the ambiguity, classifies the most likely intent, and responds by addressing both possibilities while asking for clarification if needed.
-3. **Given** a customer message that is pure venting with no clear ask, **When** the message is processed, **Then** the system acknowledges the customer's frustration empathetically and offers to help if they can describe what they need.
+1. **Given** I think I was charged twice but I don't include any account details or dates, **When** I send my message, **Then** I receive a response asking for specific details like my account email, the charge dates, and amounts so the team can investigate.
+2. **Given** I'm not sure if I want to cancel or just complain, **When** I send a vague message about my account, **Then** I receive a response that addresses what's most likely bothering me and asks me to clarify what I'd like done.
+3. **Given** I'm just venting about the product getting worse with no specific request, **When** I send my message, **Then** I receive an empathetic response that acknowledges my frustration and offers to help if I can describe what I need.
 
 ---
 
@@ -75,9 +75,9 @@ Every response the system generates must be grounded in the actual support handb
 
 **Verification scenarios**:
 
-1. **Given** a customer asking about pausing their subscription, **When** the message is processed, **Then** the system responds that there is no pause feature and suggests cancelling and resubscribing later, per the handbook.
-2. **Given** a customer asking for a retroactive refund for 6 months because they forgot to cancel, **When** the message is processed, **Then** the system does not promise a full refund but follows the handbook rule: at most, a goodwill refund for the most recent month if the customer is polite.
-3. **Given** a customer asking for API access on the Basic plan as a one-off exception, **When** the message is processed, **Then** the system does not grant the exception and instead explains that API access requires Premium, per the handbook.
+1. **Given** I ask "Can I pause my subscription?", **When** I send my message, **Then** I receive a response saying there is no pause feature and suggesting I cancel and resubscribe later — not a made-up pause option.
+2. **Given** I ask for a refund covering 6 months because I forgot to cancel, **When** I send my message, **Then** I receive a response offering at most a goodwill refund for the most recent month — not a full 6-month refund.
+3. **Given** I ask for API access on my Basic plan as a one-off exception, **When** I send my message, **Then** I receive a response explaining API access requires Premium — not a special exception.
 
 #### Constraint: Structured Classification Output
 
