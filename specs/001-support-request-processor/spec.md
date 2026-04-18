@@ -98,7 +98,7 @@ Every processed message must return a complete structured result with all fields
 - **FR-005**: System MUST generate a customer-facing response that is grounded exclusively in the support handbook and does not fabricate policies, features, or promises.
 - **FR-006**: System MUST produce reasoning steps that explain why it classified the request the way it did and what policy it applied.
 - **FR-007**: System MUST request clarification from the customer when the message lacks sufficient detail to determine intent or apply the correct policy, rather than guessing.
-- **FR-008**: System MUST flag messages for escalation when they match escalation criteria: explicit manager request, billing dispute over $100, 3+ repeated contacts about the same issue, legal/chargeback language, abusive tone, references to prior conversations the system has no context for, or situations not matching any handbook policy.
+- **FR-008**: System MUST flag messages for escalation when they match escalation criteria: explicit manager request, billing dispute over $100, legal/chargeback language, abusive tone (profanity, threats, or personal insults — distinct from general frustration/anger), references to prior conversations the system has no context for, or situations not matching any handbook policy.
 - **FR-009**: System MUST select an appropriate action for each request from the defined set: ReplySent, ClarificationRequested, EscalatedToHuman, RefundTicketCreated, or CancellationTicketCreated.
 - **FR-010**: System MUST return a complete structured result for every processed message containing: intent, sentiment, urgency, reasoning, action_taken, customer_facing_response, and recommended_next_action.
 - **FR-011**: System MUST match the tone guidelines from the support handbook: short, human, acknowledging the customer's concern before addressing it, and never using generic templates.
@@ -125,7 +125,10 @@ Every processed message must return a complete structured result with all fields
 - **SC-003**: Messages matching escalation criteria are correctly flagged for escalation 100% of the time.
 - **SC-004**: When a message lacks sufficient detail, the system asks for clarification instead of guessing, at least 90% of the time.
 - **SC-005**: Customer-facing responses feel human and specific (not generic templates) as judged by reviewing responses to all sample requests.
-- **SC-006**: The system processes each customer message and returns a complete structured result within a reasonable response time for an interactive console application.
+
+## Out of Scope (Lab 1)
+
+- **Repeated contact detection**: The handbook mentions escalating when a customer has contacted 3+ times about the same issue. This requires access to ticket history or an external database, which is not available in Lab 1 (each message is processed independently). This can be added in Lab 2 with MCP integration.
 
 ## Assumptions
 

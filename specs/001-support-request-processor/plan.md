@@ -67,7 +67,7 @@ Based on the reference architecture diagrams, the workflow follows this pipeline
 #### 1. Normalize Request (rule-based function)
 - Strip leading/trailing whitespace
 - Reject empty messages (FR-014) → return friendly error
-- Detect non-English text (FR-015) → return language barrier response
+- Detect non-English text using a simple heuristic (FR-015) → return language barrier response (fully handled here, not deferred to classifier)
 - Mask customer PII (email addresses, phone numbers, names) before passing to LLM agents
 - Pass clean message to classifier
 
@@ -82,7 +82,7 @@ Based on the reference architecture diagrams, the workflow follows this pipeline
   - Explicit manager/supervisor request → Escalation path
   - Billing dispute over $100 → Escalation path
   - Legal/chargeback language → Escalation path
-  - Abusive tone (Angry sentiment + High urgency) → Escalation path
+  - Abusive tone (Angry sentiment + High urgency, with profanity/threats/personal insults) → Escalation path
   - References prior conversations → Escalation path
   - Situation not in handbook → Escalation path
 - Check intent:
@@ -167,7 +167,7 @@ support-agent-python/
 │   └── sample_requests.md           # Test scenarios (existing)
 └── app/
     ├── __init__.py                  # (existing)
-    ├── models.py                    # Data models (existing, no changes)
+    ├── models.py                    # Data models (existing, extended with ClassificationResult, PolicyRoute, ActionContext)
     ├── console_ui.py                # Console formatting (existing, no changes)
     ├── renderer.py                  # Result display (existing, no changes)
     ├── processor.py                 # SupportRequestProcessor — orchestrates the pipeline

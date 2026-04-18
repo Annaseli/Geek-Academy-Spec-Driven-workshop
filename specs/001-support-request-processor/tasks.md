@@ -33,7 +33,7 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Implement normalize request function in `support-agent-python/app/workflow/normalize.py` (strip whitespace, reject empty messages per FR-014, mask PII with regex)
+- [ ] T006 Implement normalize request function in `support-agent-python/app/workflow/normalize.py` (strip whitespace, reject empty messages per FR-014, detect non-English text with simple heuristic per FR-015, mask PII with regex)
 - [ ] T007 [P] Implement Intake Classifier Agent in `support-agent-python/app/agents/classifier.py` (MAF Agent that takes customer message + handbook, returns JSON with intent, sentiment, urgency, reasoning, needs_clarification, is_multi_intent, detected_language). Instructions must include: classify based on handbook categories only, never invent categories or policies.
 - [ ] T008 Implement policy gate routing function in `support-agent-python/app/workflow/policy_gate.py` (takes ClassificationResult, returns PolicyRoute based on escalation criteria from FR-008 and intent)
 - [ ] T009 Implement Draft Customer Message Agent in `support-agent-python/app/agents/responder.py` (MAF Agent that takes customer message + classification + action context + handbook, returns customer-facing response text). Instructions must include: follow handbook tone, never fabricate policies, only reference handbook content.
@@ -72,7 +72,7 @@
 ### Implementation for User Story 2
 
 - [ ] T018 [US2] Implement escalation artifact in `support-agent-python/app/workflow/action_artifacts.py` — build `ActionContext` for escalation with `action_taken=EscalatedToHuman`, escalation reason, timeframe (~4 business hours), and mock ticket creation
-- [ ] T019 [US2] Update policy gate in `support-agent-python/app/workflow/policy_gate.py` to detect all escalation triggers: manager request, billing >$100, legal/chargeback language, abusive tone, prior conversation references, no matching handbook policy
+- [ ] T019 [US2] Update policy gate in `support-agent-python/app/workflow/policy_gate.py` to detect all escalation triggers: manager request, billing >$100, legal/chargeback language, abusive tone (Angry sentiment + High urgency with profanity/threats/personal insults), prior conversation references, no matching handbook policy
 - [ ] T020 [US2] Update responder instructions in `support-agent-python/app/agents/responder.py` to handle escalation context — confirm escalation, mention senior team, give general timeframe per FR-018
 - [ ] T021 [US2] Manual test with sample requests #6 (Rachel, angry third-time), #7 (Thomas, manager request) — verify escalation action and appropriate response
 
@@ -101,12 +101,11 @@
 
 **Purpose**: Edge cases and improvements that span multiple stories
 
-- [ ] T026 [P] Add non-English language detection and response in `support-agent-python/app/workflow/normalize.py` per FR-015 (integrate with classifier's detected_language field)
-- [ ] T027 [P] Handle multi-intent messages in responder per FR-013 — address primary intent, acknowledge others
-- [ ] T028 Handle prior conversation references in policy gate — detect "as I said last time" patterns and route to escalation per FR-017
-- [ ] T029 Manual test with policy-grounding edge cases: "Can I pause?", "refund 6 months forgot to cancel", "API access on Basic as exception" — verify handbook-accurate responses
-- [ ] T030 End-to-end test with all 8 sample requests — verify correct classification, policy-grounded responses, appropriate actions, and complete structured output for every scenario
-- [ ] T031 Remove the placeholder warning line from `support-agent-python/main.py` (line 48: "[Placeholder run — see SupportRequestProcessor.process...]")
+- [ ] T026 [P] Handle multi-intent messages in responder per FR-013 — address primary intent, acknowledge others
+- [ ] T027 Handle prior conversation references in policy gate — detect "as I said last time" patterns and route to escalation per FR-017
+- [ ] T028 Manual test with policy-grounding edge cases: "Can I pause?", "refund 6 months forgot to cancel", "API access on Basic as exception" — verify handbook-accurate responses
+- [ ] T029 End-to-end test with all 8 sample requests — verify correct classification, policy-grounded responses, appropriate actions, and complete structured output for every scenario
+- [ ] T030 Remove the placeholder warning line from `support-agent-python/main.py` (line 48: "[Placeholder run — see SupportRequestProcessor.process...]")
 
 ---
 
@@ -141,7 +140,7 @@
 - T012, T013, T014 can run in parallel (same file but independent functions)
 - T018, T019, T020 can run in parallel (different files)
 - T022, T023, T024 can run in parallel (different files)
-- T026, T027 can run in parallel (different files)
+- T026, T027 can run in parallel (different files/concerns)
 - US2 and US3 can start in parallel after US1 is complete
 
 ---
