@@ -23,7 +23,7 @@
 - [ ] T002 [P] Copy `mock-data-lab2/mock_customers.json` to `support-ops-mcp-python/data/mock_customers.json`
 - [ ] T003 [P] Add `CustomerRecord` dataclass to `support-agent-python/app/models.py`
 - [ ] T004 [P] Add `mcp` dependency to `support-agent-python/requirements.txt`
-- [ ] T005 Update `support-agent-python/app/workflow/normalize.py` to extract customer email from `From:` header before masking, returning both extracted email and masked message
+- [ ] T005 Add `extract_email(message: str) -> str | None` function to `support-agent-python/app/workflow/normalize.py` that extracts the customer email from the `From:` header before PII masking. Keep it separate from the `normalize()` function — processor.py calls `extract_email` first, then `normalize`
 
 ---
 
@@ -51,7 +51,7 @@
 - [ ] T008 [US1] Update `support-agent-python/app/processor.py` — after normalize, extract email, call MCP `lookup_customer`, pass `CustomerRecord` (or None) through the pipeline to classify, policy gate, action artifacts, and responder
 - [ ] T009 [US1] Update `support-agent-python/app/agents/classifier.py` — accept optional `CustomerRecord`, include customer data in the prompt context when available (plan, signup date, charge info, contact count)
 - [ ] T010 [US1] Update `support-agent-python/app/agents/responder.py` — accept optional `CustomerRecord`, include customer data in the prompt context for personalized responses (use customer name from MCP record instead of raw message)
-- [ ] T011 [US1] Update `support-agent-python/app/workflow/policy_gate.py` — accept optional `CustomerRecord`, use `contacts_last_30_days >= 3` for escalation, use `refunds_last_12_months` and `signup_date` for refund eligibility checks
+- [ ] T011 [US1] Update `support-agent-python/app/workflow/policy_gate.py` — accept optional `CustomerRecord`, use `contacts_last_30_days >= 3` for escalation. Refund eligibility (refunds_last_12_months, signup within 30 calendar days) is checked in action artifacts, not here
 - [ ] T012 [US1] Test with MCP Inspector: verify `lookup_customer` returns correct data for all 8 sample emails
 - [ ] T013 [US1] Manual test: start MCP server + host app, send Alice's refund request (#1), verify personalized response referencing her actual account details
 
@@ -67,8 +67,8 @@
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Update `support-agent-python/app/workflow/action_artifacts.py` — refund, cancellation, and escalation artifacts call MCP `create_ticket` via `mcp_client.py`. On MCP failure, fall back to `ticket_mock.py`. Pass `CustomerRecord` to include customer details in ticket.
-- [ ] T015 [US2] Test with MCP Inspector: call `create_ticket` with refund, cancellation, and escalation types; call `list_tickets` to verify tickets are stored
+- [ ] T014 [US2] Update `support-agent-python/app/workflow/action_artifacts.py` — refund artifact checks eligibility using customer data (signup within 30 calendar days, refunds_last_12_months < 1) before creating ticket. All artifacts (refund, cancellation, escalation) call MCP `create_ticket` via `mcp_client.py`. On MCP failure, fall back to `ticket_mock.py`. Pass `CustomerRecord` to include customer details in ticket.
+- [ ] T015 [US2] Test with MCP Inspector: call `create_ticket` with refund, cancellation, and escalation types (3 tickets total); then call `list_tickets` to verify all 3 tickets are returned
 - [ ] T016 [US2] Manual test with MCP running: send Alice's refund (#1), Thomas's escalation (#7), Meera's cancellation question (#4) — verify MCP ticket IDs (TKT-XXXX format) in output
 - [ ] T017 [US2] Manual test with MCP stopped: send Alice's refund (#1) — verify fallback to mock ticket (MOCK-XXXXXXXX format), no crash
 

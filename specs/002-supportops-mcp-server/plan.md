@@ -113,10 +113,10 @@ No constitution defined (placeholder only). Gate passes by default.
 | `processor.py` | Add email extraction + MCP customer lookup before classification |
 | `workflow/mcp_client.py` | NEW — MCP client wrapper (connect, call tools, handle errors) |
 | `workflow/action_artifacts.py` | Call MCP `create_ticket` instead of mock; fallback to mock if MCP unavailable |
-| `workflow/policy_gate.py` | Accept optional customer data; use real `contacts_last_30_days` and `refunds_last_12_months` |
+| `workflow/policy_gate.py` | Accept optional customer data; use `contacts_last_30_days >= 3` for escalation. Refund eligibility stays in action artifacts. |
 | `agents/classifier.py` | Accept optional customer data in prompt context |
 | `agents/responder.py` | Accept optional customer data in prompt context for personalization |
-| `workflow/normalize.py` | Add email extraction from `From:` header |
+| `workflow/normalize.py` | Add separate `extract_email()` function for `From:` header extraction (before PII masking) |
 | `models.py` | Add `CustomerRecord` dataclass |
 
 ## Project Structure

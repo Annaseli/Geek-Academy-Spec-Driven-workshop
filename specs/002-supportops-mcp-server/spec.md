@@ -102,7 +102,7 @@ The customer-facing support experience must remain the same or improve. Adding M
 - **FR-006**: The host app MUST call the MCP customer lookup tool to retrieve customer data before classifying and responding to a support request.
 - **FR-007**: The host app's action artifacts MUST call MCP ticket creation tools instead of local mock functions. If the MCP server is unavailable, action artifacts MUST fall back to local mock functions.
 - **FR-008**: When customer data is available, the host app MUST pass it to the classifier and responder agents so responses are personalized to the customer's actual situation.
-- **FR-009**: When customer data is available, the policy gate MUST use real account data to evaluate both escalation criteria (contacts_last_30_days >= 3) and refund eligibility (refunds_last_12_months, signup_date for first-month check).
+- **FR-009**: When customer data is available, the policy gate MUST use real account data to evaluate escalation criteria (contacts_last_30_days >= 3). Refund eligibility (refunds_last_12_months, signup_date within 30 calendar days) MUST be checked in the action artifact, not the policy gate — the policy gate only routes by intent, the action artifact decides approval or denial based on customer data and handbook rules.
 - **FR-010**: When the MCP server is unreachable or returns an error, the host app MUST fall back to Lab 1 behavior (process without customer data, use mock ticket functions) rather than crashing.
 - **FR-011**: The MCP server MUST store all created tickets in memory during its lifetime, allowing them to be listed or queried.
 - **FR-012**: The MCP server MUST be verifiable through MCP Inspector before integration with the host app.
