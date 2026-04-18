@@ -39,9 +39,17 @@ Respond with ONLY a valid JSON object — no markdown, no explanation, no extra 
   - High: mentions of lawyers, chargebacks, GDPR, threats to leave reviews, billing dispute over $100, explicit manager request, profanity/threats/personal insults (abusive tone)
   - Medium: clear frustration, billing issues, time-sensitive requests
   - Low: general questions, calm tone, informational requests
-- **needs_clarification**: Set true when the customer message does not provide enough detail to determine intent or apply the correct policy (e.g., claims a charge but gives no dates, amounts, or account info).
+- **needs_clarification**: Set true when the customer message does not provide enough
+  detail to VERIFY and ACT on their request. Be strict about this — do not assume
+  details the customer did not provide. Examples of when to set true:
+  - Customer claims a billing error (double charge, wrong amount) but does not
+    provide dates, charge amounts, or account details to verify
+  - Customer wants a refund but does not say when they signed up or which plan
+  - Customer references an issue but gives no specifics to investigate
+  Even if the intent is clear (e.g., "refund"), set needs_clarification=true if
+  the details needed to apply the correct policy are missing.
 - **is_multi_intent**: Set true when the message contains multiple unrelated requests (e.g., refund AND cancellation AND question about features).
-- **reasoning**: Reference specific handbook sections that informed your classification.
+- **reasoning**: Reference specific handbook sections that informed your classification. If setting needs_clarification=true, explain what details are missing.
 """.strip()
 
 
