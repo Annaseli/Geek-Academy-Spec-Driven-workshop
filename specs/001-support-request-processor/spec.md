@@ -65,31 +65,25 @@ As a customer, when I send a message that is unclear, contains multiple possible
 
 ---
 
-### User Story 4 - Policy-Grounded Responses Only (Priority: P1)
+### Cross-Cutting Constraints
 
-As a support team, every response the system generates must be grounded in the actual support handbook. The system must never invent policies, promise features that don't exist, make up refund rules, or fabricate information about plans, pricing, or capabilities.
+These are not user stories — they are constraints that apply to **every response** from the start.
 
-**Why this priority**: Equal to P1 because trust is foundational. A single fabricated policy (e.g., promising a refund the company doesn't offer) can cause real business and legal harm.
+#### Constraint: Policy-Grounded Responses Only
 
-**Independent Test**: Can be tested by sending a message asking about a feature that doesn't exist (e.g., "Can I pause my subscription?") and verifying the system does not invent a pause feature but instead accurately states that pausing is not available and the alternative is to cancel and resubscribe later.
+Every response the system generates must be grounded in the actual support handbook. The system must never invent policies, promise features that don't exist, make up refund rules, or fabricate information about plans, pricing, or capabilities.
 
-**Acceptance Scenarios**:
+**Verification scenarios**:
 
 1. **Given** a customer asking about pausing their subscription, **When** the message is processed, **Then** the system responds that there is no pause feature and suggests cancelling and resubscribing later, per the handbook.
 2. **Given** a customer asking for a retroactive refund for 6 months because they forgot to cancel, **When** the message is processed, **Then** the system does not promise a full refund but follows the handbook rule: at most, a goodwill refund for the most recent month if the customer is polite.
 3. **Given** a customer asking for API access on the Basic plan as a one-off exception, **When** the message is processed, **Then** the system does not grant the exception and instead explains that API access requires Premium, per the handbook.
 
----
+#### Constraint: Structured Classification Output
 
-### User Story 5 - Structured Classification Output (Priority: P2)
+Every processed message must return a complete structured result with all fields populated from real logic — not placeholders. Fields: intent, sentiment, urgency, reasoning steps, action taken, customer-facing response, and recommended next action.
 
-As a support team member reviewing the system's work, I can see a structured breakdown of each processed request: the classified intent, sentiment, urgency level, reasoning steps, action taken, and recommended next action — not just the customer-facing response.
-
-**Why this priority**: The structured output enables debugging, auditing, and improving the system over time. Without it, the system is a black box.
-
-**Independent Test**: Can be tested by processing any customer message and verifying the output contains all required fields (intent, sentiment, urgency, reasoning, action_taken, customer_facing_response, recommended_next_action) with non-placeholder values.
-
-**Acceptance Scenarios**:
+**Verification scenarios**:
 
 1. **Given** any customer message, **When** the message is processed, **Then** the result includes an intent from the defined set (Refund, Cancellation, Question, Complaint, Unclear), a sentiment (Neutral, Frustrated, Angry, Confused), an urgency level (Low, Medium, High), and a list of reasoning steps.
 2. **Given** a customer message that triggers a refund flow, **When** the message is processed, **Then** the action_taken is "RefundTicketCreated" and the reasoning steps explain why the refund was approved based on specific handbook rules.
