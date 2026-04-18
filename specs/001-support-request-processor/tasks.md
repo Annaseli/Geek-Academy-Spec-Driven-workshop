@@ -136,7 +136,12 @@
 ### Parallel Opportunities
 
 - T001, T002 can run in parallel (separate directories)
+- T003, T004, T005 can run in parallel after T001/T002 (different files)
 - T006, T007, T011 can run in parallel (different files)
+- T012, T013, T014 can run in parallel (same file but independent functions)
+- T018, T019, T020 can run in parallel (different files)
+- T022, T023, T024 can run in parallel (different files)
+- T026, T027 can run in parallel (different files)
 - US2 and US3 can start in parallel after US1 is complete
 
 ---
