@@ -76,11 +76,18 @@ async def classify(agent: Agent, message: str) -> ClassificationResult:
     data = json.loads(raw)
 
     return ClassificationResult(
-        intent=Intent(data.get("intent", "Unclear")),
-        sentiment=Sentiment(data.get("sentiment", "Neutral")),
-        urgency=Urgency(data.get("urgency", "Low")),
+        intent=_safe_enum(Intent, data.get("intent"), Intent.Unclear),
+        sentiment=_safe_enum(Sentiment, data.get("sentiment"), Sentiment.Neutral),
+        urgency=_safe_enum(Urgency, data.get("urgency"), Urgency.Low),
         reasoning=data.get("reasoning", []),
         needs_clarification=data.get("needs_clarification", False),
         is_multi_intent=data.get("is_multi_intent", False),
         detected_language=data.get("detected_language", "en"),
     )
+
+
+def _safe_enum(enum_cls, value, default):
+    try:
+        return enum_cls(value)
+    except (ValueError, KeyError):
+        return default
