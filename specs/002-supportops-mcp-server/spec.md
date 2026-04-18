@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: User description: "Extend the Lab 1 customer support app with a local SupportOps MCP server that gives the agent data access (customer lookup by email) and business action capabilities (create support tickets, record refund requests, open escalations). The MCP server runs as a separate Streamable HTTP service on localhost, uses mock customer data from mock-data-lab2/mock_customers.json, and is tested with MCP Inspector before integration. The host app calls MCP tools instead of using mock functions, enabling personalized responses based on real customer data and concrete business actions instead of text-only output."
 
+## Clarifications
+
+### Session 2026-04-18
+
+- Q: How should the system extract customer email for lookup? → A: Extract from `From:` header if present; if missing, proceed without customer data (Lab 1 fallback).
+- Q: Should the MCP server keep tickets in memory for querying? → A: Yes, keep an in-memory list of all tickets created during the server's lifetime, queryable/listable.
+- Q: Should the policy gate use customer data for refund eligibility too? → A: Yes, policy gate uses customer data for both escalation AND refund eligibility (deterministic rules).
+- Q: Where should the MCP server project live? → A: New top-level directory `support-ops-mcp-python/` alongside `support-agent-python/`.
+- Q: How should the host app call MCP tools? → A: Action artifacts call MCP tools internally, with fallback to mock functions if MCP is unavailable.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Look Up Customer Data to Personalize Responses (Priority: P1)
@@ -88,12 +98,14 @@ The customer-facing support experience must remain the same or improve. Adding M
 - **FR-002**: The MCP server MUST expose a ticket creation tool that accepts ticket type (refund, cancellation, escalation), customer email, and details, and returns a ticket ID.
 - **FR-003**: The MCP server MUST load customer data from the provided mock data file and serve it through the customer lookup tool.
 - **FR-004**: The MCP server MUST run as a separate service that can be started, stopped, and tested independently from the host app.
-- **FR-005**: The host app MUST call the MCP customer lookup tool to retrieve customer data before classifying and responding to a support request.
-- **FR-006**: The host app MUST call the MCP ticket creation tool instead of the local mock ticket function when creating refund, cancellation, or escalation tickets.
-- **FR-007**: When customer data is available, the host app MUST pass it to the classifier and responder agents so responses are personalized to the customer's actual situation.
-- **FR-008**: When customer data is available, the policy gate MUST use real account data to evaluate escalation criteria (e.g., contacts_last_30_days >= 3 triggers escalation).
-- **FR-009**: When the MCP server is unreachable or returns an error, the host app MUST fall back to Lab 1 behavior (process without customer data) rather than crashing.
-- **FR-010**: The MCP server MUST be verifiable through MCP Inspector before integration with the host app.
+- **FR-005**: The host app MUST extract the customer email from the `From:` header of the message. If no `From:` header is present, the host app MUST proceed without customer data using Lab 1 fallback behavior.
+- **FR-006**: The host app MUST call the MCP customer lookup tool to retrieve customer data before classifying and responding to a support request.
+- **FR-007**: The host app's action artifacts MUST call MCP ticket creation tools instead of local mock functions. If the MCP server is unavailable, action artifacts MUST fall back to local mock functions.
+- **FR-008**: When customer data is available, the host app MUST pass it to the classifier and responder agents so responses are personalized to the customer's actual situation.
+- **FR-009**: When customer data is available, the policy gate MUST use real account data to evaluate both escalation criteria (contacts_last_30_days >= 3) and refund eligibility (refunds_last_12_months, signup_date for first-month check).
+- **FR-010**: When the MCP server is unreachable or returns an error, the host app MUST fall back to Lab 1 behavior (process without customer data, use mock ticket functions) rather than crashing.
+- **FR-011**: The MCP server MUST store all created tickets in memory during its lifetime, allowing them to be listed or queried.
+- **FR-012**: The MCP server MUST be verifiable through MCP Inspector before integration with the host app.
 
 ### Key Entities
 
@@ -120,9 +132,10 @@ The customer-facing support experience must remain the same or improve. Adding M
 
 ## Assumptions
 
+- The MCP server lives in a new top-level directory `support-ops-mcp-python/`, separate from the host app.
 - The MCP server uses mock data from `mock-data-lab2/mock_customers.json` loaded at startup.
 - The MCP server runs on `http://localhost:5058/mcp` using Streamable HTTP transport with stateless mode.
-- The host app (Lab 1 console app) is the MCP client that calls tools on the server.
-- Customer email in the incoming message is used to look up customer data (extracted from "From:" header or message content).
-- The existing Lab 1 pipeline (normalize → classify → policy gate → action artifact → draft response → assemble) remains the same structure, with MCP calls added at the appropriate points.
+- The host app (Lab 1 console app in `support-agent-python/`) is the MCP client that calls tools on the server.
+- Customer email is extracted from the `From:` header. If absent, the system proceeds without customer data.
+- The existing Lab 1 pipeline (normalize → classify → policy gate → action artifact → draft response → assemble) remains the same structure. Action artifacts call MCP tools internally, with fallback to mock functions if MCP is unavailable.
 - MCP Inspector is available via `npx -y @modelcontextprotocol/inspector` for independent testing.
