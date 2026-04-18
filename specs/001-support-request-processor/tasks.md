@@ -103,7 +103,7 @@
 
 - [x] T026 [P] Handle multi-intent messages in responder per FR-013 — address primary intent, acknowledge others
 - [x] T027 Handle prior conversation references in policy gate — detect "as I said last time" patterns and route to escalation per FR-017
-- [ ] T028 Manual test with policy-grounding edge cases: "Can I pause?", "refund 6 months forgot to cancel", "API access on Basic as exception" — verify handbook-accurate responses
+- [ ] and how Manual test with policy-grounding edge cases: "Can I pause?", "refund 6 months forgot to cancel", "API access on Basic as exception" — verify handbook-accurate responses
 - [ ] T029 End-to-end test with all 8 sample requests — verify correct classification, policy-grounded responses, appropriate actions, and complete structured output for every scenario
 - [x] T030 Remove the placeholder warning line from `support-agent-python/main.py` (line 48: "[Placeholder run — see SupportRequestProcessor.process...]")
 
