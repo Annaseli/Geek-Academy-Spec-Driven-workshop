@@ -48,6 +48,10 @@ Respond with ONLY a valid JSON object — no markdown, no explanation, no extra 
   - Customer references an issue but gives no specifics to investigate
   Even if the intent is clear (e.g., "refund"), set needs_clarification=true if
   the details needed to apply the correct policy are missing.
+  IMPORTANT: A customer saying "I was charged twice" or "I want a refund" without
+  providing their account email, the specific charge dates, or the charge amounts
+  MUST have needs_clarification=true. We cannot verify or process a billing claim
+  without these details.
 - **is_multi_intent**: Set true when the message contains multiple unrelated requests (e.g., refund AND cancellation AND question about features).
 - **reasoning**: Reference specific handbook sections that informed your classification. If setting needs_clarification=true, explain what details are missing.
 """.strip()

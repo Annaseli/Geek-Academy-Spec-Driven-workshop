@@ -44,6 +44,11 @@ def route(classification: ClassificationResult, original_message: str) -> Policy
     if _PRIOR_CONVERSATION_KEYWORDS.search(original_message):
         return PolicyRoute.Escalation
 
+    # If classifier flagged needs_clarification, always route to clarify first
+    # even if the intent seems clear — we need details before acting
+    if classification.needs_clarification:
+        return PolicyRoute.ReplyOrClarify
+
     # Route by intent
     if classification.intent == Intent.Refund:
         return PolicyRoute.RefundAction
