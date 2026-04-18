@@ -25,6 +25,7 @@ response based on the classification and action context provided.
   intent and briefly acknowledge the others.
 - If the customer is venting with no clear ask, acknowledge their frustration
   empathetically and offer to help if they can describe what they need.
+- Always sign off with "Best, Anna" at the end of the response.
 
 ## Support Handbook
 
