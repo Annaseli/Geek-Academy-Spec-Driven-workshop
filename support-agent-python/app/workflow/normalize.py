@@ -2,9 +2,7 @@ import re
 
 from app.models import (
     ActionTaken,
-    ActionContext,
     Intent,
-    PolicyRoute,
     Sentiment,
     SupportRequestResult,
     Urgency,
@@ -13,6 +11,10 @@ from app.models import (
 
 _PII_EMAIL_RE = re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
 _PII_PHONE_RE = re.compile(r"\+?\d[\d\s\-().]{7,}\d")
+_PII_FROM_RE = re.compile(r"(?i)^From:\s*(.+)$", re.MULTILINE)
+_PII_SIGNOFF_RE = re.compile(
+    r"(?i)(?:thanks|thank you|regards|best|cheers|sincerely|yours),?\s*\n+\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s*$"
+)
 
 _NON_ASCII_THRESHOLD = 0.3
 
@@ -69,4 +71,20 @@ def _looks_non_english(text: str) -> bool:
 def _mask_pii(text: str) -> str:
     text = _PII_EMAIL_RE.sub("[EMAIL]", text)
     text = _PII_PHONE_RE.sub("[PHONE]", text)
+
+    # Extract names to mask from From: headers and sign-offs
+    names_to_mask: list[str] = []
+    for match in _PII_FROM_RE.finditer(text):
+        name = match.group(1).strip()
+        # From line might be "Name <email>" or just a name
+        name = re.sub(r"<[^>]+>", "", name).strip()
+        if name and not name.startswith("["):
+            names_to_mask.append(name)
+
+    for match in _PII_SIGNOFF_RE.finditer(text):
+        names_to_mask.append(match.group(1).strip())
+
+    for name in names_to_mask:
+        text = text.replace(name, "[NAME]")
+
     return text
