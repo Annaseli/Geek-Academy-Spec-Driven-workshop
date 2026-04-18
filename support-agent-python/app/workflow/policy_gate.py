@@ -1,0 +1,55 @@
+import re
+
+from app.models import ClassificationResult, Intent, PolicyRoute, Sentiment, Urgency
+
+
+_LEGAL_KEYWORDS = re.compile(
+    r"\b(lawyer|attorney|legal|chargeback|dispute|gdpr|regulator|lawsuit|sue)\b",
+    re.IGNORECASE,
+)
+_MANAGER_KEYWORDS = re.compile(
+    r"\b(manager|supervisor|escalate|someone in charge|speak to a manager)\b",
+    re.IGNORECASE,
+)
+_PRIOR_CONVERSATION_KEYWORDS = re.compile(
+    r"\b(as i said|last time|already told|previous (email|ticket|conversation)|again about)\b",
+    re.IGNORECASE,
+)
+_AMOUNT_RE = re.compile(r"\$\s*(\d[\d,]*\.?\d*)")
+
+
+def route(classification: ClassificationResult, original_message: str) -> PolicyRoute:
+    # Check escalation criteria (FR-008)
+
+    # Explicit manager/supervisor request
+    if _MANAGER_KEYWORDS.search(original_message):
+        return PolicyRoute.Escalation
+
+    # Legal/chargeback language
+    if _LEGAL_KEYWORDS.search(original_message):
+        return PolicyRoute.Escalation
+
+    # Billing dispute over $100
+    amounts = _AMOUNT_RE.findall(original_message)
+    for amount_str in amounts:
+        amount = float(amount_str.replace(",", ""))
+        if amount > 100:
+            return PolicyRoute.Escalation
+
+    # Abusive tone: Angry sentiment + High urgency
+    if classification.sentiment == Sentiment.Angry and classification.urgency == Urgency.High:
+        return PolicyRoute.Escalation
+
+    # References to prior conversations
+    if _PRIOR_CONVERSATION_KEYWORDS.search(original_message):
+        return PolicyRoute.Escalation
+
+    # Route by intent
+    if classification.intent == Intent.Refund:
+        return PolicyRoute.RefundAction
+
+    if classification.intent == Intent.Cancellation:
+        return PolicyRoute.CancellationAction
+
+    # Question, Complaint, Unclear → reply or clarify
+    return PolicyRoute.ReplyOrClarify

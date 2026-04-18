@@ -1,0 +1,86 @@
+import json
+
+from agent_framework import Agent
+
+from app.agents.client import create_llm_client, load_handbook
+from app.models import ClassificationResult, Intent, Sentiment, Urgency
+
+
+_CLASSIFIER_INSTRUCTIONS = """
+You are an intake classifier for a customer support system.
+
+Your job is to analyze the customer message and produce a JSON classification.
+You MUST base your classification ONLY on the support handbook below. Do not
+invent categories, policies, or rules that are not in the handbook.
+
+## Support Handbook
+
+{handbook}
+
+## Output Format
+
+Respond with ONLY a valid JSON object — no markdown, no explanation, no extra text.
+
+{{
+  "intent": one of "Refund", "Cancellation", "Question", "Complaint", "Unclear",
+  "sentiment": one of "Neutral", "Frustrated", "Angry", "Confused",
+  "urgency": one of "Low", "Medium", "High",
+  "reasoning": [list of short strings explaining your classification],
+  "needs_clarification": true if the message lacks detail to determine intent or apply policy,
+  "is_multi_intent": true if the message contains multiple unrelated requests,
+  "detected_language": ISO 639-1 code like "en", "es", "fr", or "unknown"
+}}
+
+## Classification Guidelines
+
+- **Intent**: What does the customer primarily want? If multiple intents, pick the most urgent.
+- **Sentiment**: How does the customer feel? Frustrated means annoyed but not hostile. Angry means hostile, profane, or threatening.
+- **Urgency**:
+  - High: mentions of lawyers, chargebacks, GDPR, threats to leave reviews, billing dispute over $100, explicit manager request, profanity/threats/personal insults (abusive tone)
+  - Medium: clear frustration, billing issues, time-sensitive requests
+  - Low: general questions, calm tone, informational requests
+- **needs_clarification**: Set true when the customer message does not provide enough detail to determine intent or apply the correct policy (e.g., claims a charge but gives no dates, amounts, or account info).
+- **is_multi_intent**: Set true when the message contains multiple unrelated requests (e.g., refund AND cancellation AND question about features).
+- **reasoning**: Reference specific handbook sections that informed your classification.
+""".strip()
+
+
+def create_classifier_agent() -> Agent:
+    client = create_llm_client()
+    handbook = load_handbook()
+    instructions = _CLASSIFIER_INSTRUCTIONS.format(handbook=handbook)
+
+    return Agent(
+        client=client,
+        name="IntakeClassifier",
+        instructions=instructions,
+    )
+
+
+async def classify(agent: Agent, message: str) -> ClassificationResult:
+    session = agent.create_session()
+    chunks: list[str] = []
+
+    async for update in agent.run(message, session=session, stream=True):
+        if getattr(update, "text", None):
+            chunks.append(update.text)
+
+    raw = "".join(chunks).strip()
+
+    # Strip markdown code fences if the LLM wraps the JSON
+    if raw.startswith("```"):
+        lines = raw.split("\n")
+        lines = [l for l in lines if not l.startswith("```")]
+        raw = "\n".join(lines).strip()
+
+    data = json.loads(raw)
+
+    return ClassificationResult(
+        intent=Intent(data.get("intent", "Unclear")),
+        sentiment=Sentiment(data.get("sentiment", "Neutral")),
+        urgency=Urgency(data.get("urgency", "Low")),
+        reasoning=data.get("reasoning", []),
+        needs_clarification=data.get("needs_clarification", False),
+        is_multi_intent=data.get("is_multi_intent", False),
+        detected_language=data.get("detected_language", "en"),
+    )

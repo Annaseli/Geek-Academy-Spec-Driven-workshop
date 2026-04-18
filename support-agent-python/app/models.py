@@ -32,6 +32,33 @@ class ActionTaken(Enum):
     CancellationTicketCreated = "CancellationTicketCreated"
 
 
+class PolicyRoute(Enum):
+    ReplyOrClarify = "ReplyOrClarify"
+    RefundAction = "RefundAction"
+    CancellationAction = "CancellationAction"
+    Escalation = "Escalation"
+
+
+@dataclass(frozen=True)
+class ClassificationResult:
+    intent: Intent
+    sentiment: Sentiment
+    urgency: Urgency
+    reasoning: list[str]
+    needs_clarification: bool
+    is_multi_intent: bool
+    detected_language: str
+
+
+@dataclass(frozen=True)
+class ActionContext:
+    route: PolicyRoute
+    action_taken: ActionTaken
+    escalation_reason: str | None
+    policy_notes: list[str]
+    mock_ticket_id: str | None
+
+
 @dataclass(frozen=True)
 class SupportRequestResult:
     intent: Intent
