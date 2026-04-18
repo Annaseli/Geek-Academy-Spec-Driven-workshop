@@ -73,20 +73,9 @@ These are not user stories — they are constraints that apply to **every respon
 
 Every response the system generates must be grounded in the actual support handbook. The system must never invent policies, promise features that don't exist, make up refund rules, or fabricate information about plans, pricing, or capabilities.
 
-**Verification scenarios**:
-
-1. **Given** I ask "Can I pause my subscription?", **When** I send my message, **Then** I receive a response saying there is no pause feature and suggesting I cancel and resubscribe later — not a made-up pause option.
-2. **Given** I ask for a refund covering 6 months because I forgot to cancel, **When** I send my message, **Then** I receive a response offering at most a goodwill refund for the most recent month — not a full 6-month refund.
-3. **Given** I ask for API access on my Basic plan as a one-off exception, **When** I send my message, **Then** I receive a response explaining API access requires Premium — not a special exception.
-
 #### Constraint: Structured Classification Output
 
 Every processed message must return a complete structured result with all fields populated from real logic — not placeholders. Fields: intent, sentiment, urgency, reasoning steps, action taken, customer-facing response, and recommended next action.
-
-**Verification scenarios**:
-
-1. **Given** any customer message, **When** the message is processed, **Then** the result includes an intent from the defined set (Refund, Cancellation, Question, Complaint, Unclear), a sentiment (Neutral, Frustrated, Angry, Confused), an urgency level (Low, Medium, High), and a list of reasoning steps.
-2. **Given** a customer message that triggers a refund flow, **When** the message is processed, **Then** the action_taken is "RefundTicketCreated" and the reasoning steps explain why the refund was approved based on specific handbook rules.
 
 ---
 
