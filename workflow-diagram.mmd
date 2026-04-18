@@ -1,0 +1,32 @@
+flowchart TD
+    A["Normalize request\nvalidate, mask PII, extract email,\ndetect language"] --> B["MCP: lookup_customer\nfetch customer record by email"]
+    B --> C["Intake classifier agent\nLLM: intent, sentiment, urgency,\nreasoning, needs_clarification"]
+    C --> D["Policy gate\nrule-based routing +\ncustomer data checks"]
+
+    D -->|"Refund / Cancellation"| E["Operational action artifact\ncheck refund eligibility,\nbuild action context"]
+    D -->|"Escalation"| F["Escalation artifact\nbuild escalation context,\nmatch criteria"]
+    D -->|"Reply or Clarification"| G["Reply / Clarification\nartifact"]
+
+    E --> H["MCP: create_ticket\nrefund or cancellation ticket"]
+    F --> I["MCP: create_ticket\nescalation ticket"]
+
+    H --> J["Draft customer message\nLLM: compose personalized\nresponse using customer data"]
+    I --> J
+    G --> J
+
+    J -->|"Clarification"| K["Clarification artifact\nask for missing details"]
+    J -->|"Reply or ticket ack"| L["Assemble result\nbuild SupportRequestResult"]
+    K --> L
+
+    style A fill:#4a6741,color:#fff
+    style C fill:#8b6914,color:#fff
+    style J fill:#8b6914,color:#fff
+    style D fill:#2e5984,color:#fff
+    style E fill:#2e5984,color:#fff
+    style F fill:#2e5984,color:#fff
+    style G fill:#2e5984,color:#fff
+    style L fill:#4a6741,color:#fff
+    style B fill:#7a4419,color:#fff
+    style H fill:#7a4419,color:#fff
+    style I fill:#7a4419,color:#fff
+    style K fill:#555,color:#fff
