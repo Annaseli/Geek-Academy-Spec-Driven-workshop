@@ -19,11 +19,11 @@
 
 **Purpose**: Create MCP server project and prepare host app for MCP integration
 
-- [ ] T001 Create `support-ops-mcp-python/` directory with `requirements.txt` containing `mcp` dependency
-- [ ] T002 [P] Copy `mock-data-lab2/mock_customers.json` to `support-ops-mcp-python/data/mock_customers.json`
-- [ ] T003 [P] Add `CustomerRecord` dataclass to `support-agent-python/app/models.py`
-- [ ] T004 [P] Add `mcp` dependency to `support-agent-python/requirements.txt`
-- [ ] T005 Add `extract_email(message: str) -> str | None` function to `support-agent-python/app/workflow/normalize.py` that extracts the customer email from the `From:` header before PII masking. Keep it separate from the `normalize()` function — processor.py calls `extract_email` first, then `normalize`
+- [x] T001 Create `support-ops-mcp-python/` directory with `requirements.txt` containing `mcp` dependency
+- [x] T002 [P] Copy `mock-data-lab2/mock_customers.json` to `support-ops-mcp-python/data/mock_customers.json`
+- [x] T003 [P] Add `CustomerRecord` dataclass to `support-agent-python/app/models.py`
+- [x] T004 [P] Add `mcp` dependency to `support-agent-python/requirements.txt`
+- [x] T005 Add `extract_email(message: str) -> str | None` function to `support-agent-python/app/workflow/normalize.py` that extracts the customer email from the `From:` header before PII masking. Keep it separate from the `normalize()` function — processor.py calls `extract_email` first, then `normalize`
 
 ---
 
@@ -33,8 +33,8 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Implement MCP server in `support-ops-mcp-python/server.py` using FastMCP with Streamable HTTP transport (`stateless_http=True`, port 5058). Load customer data from `data/mock_customers.json` at startup. Define three tools: `lookup_customer(email)`, `create_ticket(ticket_type, customer_email, details)`, `list_tickets()`
-- [ ] T007 Implement MCP client wrapper in `support-agent-python/app/workflow/mcp_client.py` — async functions to connect to `http://localhost:5058/mcp`, call `lookup_customer`, call `create_ticket`, and handle connection errors gracefully (return None on failure)
+- [x] T006 Implement MCP server in `support-ops-mcp-python/server.py` using FastMCP with Streamable HTTP transport (`stateless_http=True`, port 5058). Load customer data from `data/mock_customers.json` at startup. Define three tools: `lookup_customer(email)`, `create_ticket(ticket_type, customer_email, details)`, `list_tickets()`
+- [x] T007 Implement MCP client wrapper in `support-agent-python/app/workflow/mcp_client.py` — async functions to connect to `http://localhost:5058/mcp`, call `lookup_customer`, call `create_ticket`, and handle connection errors gracefully (return None on failure)
 
 **Checkpoint**: MCP server can be started and tested with MCP Inspector. MCP client wrapper can call tools.
 
@@ -48,10 +48,10 @@
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] Update `support-agent-python/app/processor.py` — after normalize, extract email, call MCP `lookup_customer`, pass `CustomerRecord` (or None) through the pipeline to classify, policy gate, action artifacts, and responder
-- [ ] T009 [US1] Update `support-agent-python/app/agents/classifier.py` — accept optional `CustomerRecord`, include customer data in the prompt context when available (plan, signup date, charge info, contact count)
-- [ ] T010 [US1] Update `support-agent-python/app/agents/responder.py` — accept optional `CustomerRecord`, include customer data in the prompt context for personalized responses (use customer name from MCP record instead of raw message)
-- [ ] T011 [US1] Update `support-agent-python/app/workflow/policy_gate.py` — accept optional `CustomerRecord`, use `contacts_last_30_days >= 3` for escalation. Refund eligibility (refunds_last_12_months, signup within 30 calendar days) is checked in action artifacts, not here
+- [x] T008 [US1] Update `support-agent-python/app/processor.py` — after normalize, extract email, call MCP `lookup_customer`, pass `CustomerRecord` (or None) through the pipeline to classify, policy gate, action artifacts, and responder
+- [x] T009 [US1] Update `support-agent-python/app/agents/classifier.py` — accept optional `CustomerRecord`, include customer data in the prompt context when available (plan, signup date, charge info, contact count)
+- [x] T010 [US1] Update `support-agent-python/app/agents/responder.py` — accept optional `CustomerRecord`, include customer data in the prompt context for personalized responses (use customer name from MCP record instead of raw message)
+- [x] T011 [US1] Update `support-agent-python/app/workflow/policy_gate.py` — accept optional `CustomerRecord`, use `contacts_last_30_days >= 3` for escalation. Refund eligibility (refunds_last_12_months, signup within 30 calendar days) is checked in action artifacts, not here
 - [ ] T012 [US1] Test with MCP Inspector: verify `lookup_customer` returns correct data for all 8 sample emails
 - [ ] T013 [US1] Manual test: start MCP server + host app, send Alice's refund request (#1), verify personalized response referencing her actual account details
 
@@ -67,7 +67,7 @@
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Update `support-agent-python/app/workflow/action_artifacts.py` — refund artifact checks eligibility using customer data (signup within 30 calendar days, refunds_last_12_months < 1) before creating ticket. All artifacts (refund, cancellation, escalation) call MCP `create_ticket` via `mcp_client.py`. On MCP failure, fall back to `ticket_mock.py`. Pass `CustomerRecord` to include customer details in ticket.
+- [x] T014 [US2] Update `support-agent-python/app/workflow/action_artifacts.py` — refund artifact checks eligibility using customer data (signup within 30 calendar days, refunds_last_12_months < 1) before creating ticket. All artifacts (refund, cancellation, escalation) call MCP `create_ticket` via `mcp_client.py`. On MCP failure, fall back to `ticket_mock.py`. Pass `CustomerRecord` to include customer details in ticket.
 - [ ] T015 [US2] Test with MCP Inspector: call `create_ticket` with refund, cancellation, and escalation types (3 tickets total); then call `list_tickets` to verify all 3 tickets are returned
 - [ ] T016 [US2] Manual test with MCP running: send Alice's refund (#1), Thomas's escalation (#7), Meera's cancellation question (#4) — verify MCP ticket IDs (TKT-XXXX format) in output
 - [ ] T017 [US2] Manual test with MCP stopped: send Alice's refund (#1) — verify fallback to mock ticket (MOCK-XXXXXXXX format), no crash
@@ -84,7 +84,7 @@
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] Create `support-ops-mcp-python/README.md` with setup, run, and MCP Inspector testing instructions
+- [x] T018 [US3] Create `support-ops-mcp-python/README.md` with setup, run, and MCP Inspector testing instructions
 - [ ] T019 [US3] Full MCP Inspector validation: start server, connect Inspector to `http://localhost:5058/mcp`, verify all 3 tools are listed, call `lookup_customer("alice@example.com")`, call `create_ticket("refund", "alice@example.com", "First month refund")`, call `list_tickets()` — all return correct results
 
 **Checkpoint**: MCP server is independently runnable and testable.

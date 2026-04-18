@@ -3,7 +3,7 @@ import json
 from agent_framework import Agent
 
 from app.agents.client import create_llm_client, load_handbook
-from app.models import ClassificationResult, Intent, Sentiment, Urgency
+from app.models import ClassificationResult, CustomerRecord, Intent, Sentiment, Urgency
 
 
 _CLASSIFIER_INSTRUCTIONS = """
@@ -69,11 +69,25 @@ def create_classifier_agent() -> Agent:
     )
 
 
-async def classify(agent: Agent, message: str) -> ClassificationResult:
+async def classify(agent: Agent, message: str, customer: CustomerRecord | None = None) -> ClassificationResult:
+    prompt = message
+    if customer:
+        prompt = (
+            f"Customer message:\n{message}\n\n"
+            f"Customer account data:\n"
+            f"  Name: {customer.name}\n"
+            f"  Plan: {customer.plan}\n"
+            f"  Signup date: {customer.signup_date}\n"
+            f"  Last charge: ${customer.last_charge_amount} on {customer.last_charge_date}\n"
+            f"  Refunds in last 12 months: {customer.refunds_last_12_months}\n"
+            f"  Contacts in last 30 days: {customer.contacts_last_30_days}\n"
+            f"  Account status: {customer.account_status}\n"
+        )
+
     session = agent.create_session()
     chunks: list[str] = []
 
-    async for update in agent.run(message, session=session, stream=True):
+    async for update in agent.run(prompt, session=session, stream=True):
         if getattr(update, "text", None):
             chunks.append(update.text)
 

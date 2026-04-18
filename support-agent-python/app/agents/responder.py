@@ -1,7 +1,7 @@
 from agent_framework import Agent
 
 from app.agents.client import create_llm_client, load_handbook
-from app.models import ActionContext
+from app.models import ActionContext, CustomerRecord
 
 
 _RESPONDER_INSTRUCTIONS = """
@@ -60,6 +60,7 @@ async def draft_response(
     customer_message: str,
     classification_summary: str,
     action_context: ActionContext,
+    customer: CustomerRecord | None = None,
 ) -> str:
     prompt = (
         f"Customer message:\n{customer_message}\n\n"
@@ -68,6 +69,17 @@ async def draft_response(
         f"Policy notes: {'; '.join(action_context.policy_notes)}\n"
         f"Escalation reason: {action_context.escalation_reason or 'N/A'}\n"
     )
+    if customer:
+        prompt += (
+            f"\nCustomer account data:\n"
+            f"  Name: {customer.name}\n"
+            f"  Plan: {customer.plan}\n"
+            f"  Signup date: {customer.signup_date}\n"
+            f"  Last charge: ${customer.last_charge_amount} on {customer.last_charge_date}\n"
+            f"  Refunds in last 12 months: {customer.refunds_last_12_months}\n"
+            f"  Account status: {customer.account_status}\n"
+            f"\nUse the customer's name when addressing them.\n"
+        )
 
     session = agent.create_session()
     chunks: list[str] = []

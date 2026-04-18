@@ -1,6 +1,6 @@
 import re
 
-from app.models import ClassificationResult, Intent, PolicyRoute, Sentiment, Urgency
+from app.models import ClassificationResult, CustomerRecord, Intent, PolicyRoute, Sentiment, Urgency
 
 
 _LEGAL_KEYWORDS = re.compile(
@@ -18,7 +18,7 @@ _PRIOR_CONVERSATION_KEYWORDS = re.compile(
 _AMOUNT_RE = re.compile(r"\$\s*(\d[\d,]*\.?\d*)")
 
 
-def route(classification: ClassificationResult, original_message: str) -> PolicyRoute:
+def route(classification: ClassificationResult, original_message: str, customer: CustomerRecord | None = None) -> PolicyRoute:
     # Check escalation criteria (FR-008)
 
     # Explicit manager/supervisor request
@@ -42,6 +42,10 @@ def route(classification: ClassificationResult, original_message: str) -> Policy
 
     # References to prior conversations
     if _PRIOR_CONVERSATION_KEYWORDS.search(original_message):
+        return PolicyRoute.Escalation
+
+    # Customer data: 3+ contacts in last 30 days → escalation
+    if customer and customer.contacts_last_30_days >= 3:
         return PolicyRoute.Escalation
 
     # If classifier flagged needs_clarification, always route to clarify first

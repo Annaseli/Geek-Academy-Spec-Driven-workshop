@@ -40,6 +40,19 @@ class PolicyRoute(Enum):
 
 
 @dataclass(frozen=True)
+class CustomerRecord:
+    email: str
+    name: str
+    plan: str
+    signup_date: str
+    last_charge_amount: float
+    last_charge_date: str
+    refunds_last_12_months: int
+    contacts_last_30_days: int
+    account_status: str
+
+
+@dataclass(frozen=True)
 class ClassificationResult:
     intent: Intent
     sentiment: Sentiment

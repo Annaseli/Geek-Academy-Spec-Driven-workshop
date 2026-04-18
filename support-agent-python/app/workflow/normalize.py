@@ -16,7 +16,17 @@ _PII_SIGNOFF_RE = re.compile(
     r"(?i)(?:thanks|thank you|regards|best|cheers|sincerely|yours),?\s*\n+\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s*$"
 )
 
+_FROM_EMAIL_RE = re.compile(r"(?i)^From:\s*\S*?([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)", re.MULTILINE)
+
 _NON_ASCII_THRESHOLD = 0.3
+
+
+def extract_email(message: str) -> str | None:
+    """Extract customer email from the From: header before PII masking."""
+    match = _FROM_EMAIL_RE.search(message)
+    if match:
+        return match.group(1)
+    return None
 
 
 def normalize(message: str) -> str | SupportRequestResult:
